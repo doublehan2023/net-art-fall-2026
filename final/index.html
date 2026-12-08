@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transformation · Flower Identification Game</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/script.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Transformation</h1>
+        <p id="instructions">Sweep across the circles to reveal a flower, then guess its name.</p>
+      </header>
+
+      <div class="game">
+        <div class="artwork">
+          <canvas id="art" width="600" height="600" tabindex="0"
+            aria-label="Hidden flower mosaic"
+            aria-describedby="instructions keyboard-instructions"></canvas>
+          <p id="keyboard-instructions">Drag on a touchscreen. On a keyboard, focus the artwork, move with the arrow keys, and press Space or Enter to split a circle.</p>
+        </div>
+
+        <section class="controls" aria-label="Flower identification">
+          <p id="progress" class="progress"></p>
+          <form id="guess-form">
+            <label for="guess">What flower is it?</label>
+            <div class="guess-row">
+              <input id="guess" name="guess" type="text" required autocomplete="off" spellcheck="false" />
+              <button id="submit-guess" type="submit">Guess</button>
+            </div>
+          </form>
+          <div class="actions">
+            <button id="hint-button" class="secondary" type="button" aria-controls="hint" aria-expanded="false">Show hint</button>
+            <button id="reset" class="secondary" type="button">Reset circles</button>
+          </div>
+          <p id="hint" hidden></p>
+          <p id="feedback" role="status"></p>
+          <p id="fact" hidden></p>
+          <button id="next" type="button" hidden></button>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

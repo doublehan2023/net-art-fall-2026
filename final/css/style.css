@@ -1,0 +1,149 @@
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  color: #2c392c;
+  background: #f7f5ec;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 1050px;
+  margin-inline: auto;
+  padding: clamp(20px, 5vw, 62px);
+}
+
+header {
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(2.5rem, 7vw, 5rem)/1 Georgia, serif;
+  letter-spacing: -0.055em;
+}
+
+p {
+  margin: 0;
+}
+
+header p {
+  margin-top: 12px;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(230px, 1fr);
+  gap: clamp(20px, 4vw, 44px);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #d5dbcd;
+  border-radius: 18px;
+  background: #fffdf7;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+#keyboard-instructions {
+  margin-top: 12px;
+  color: #4d5d4e;
+  font-size: 0.875rem;
+}
+
+.controls {
+  align-self: start;
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+}
+
+
+.progress {
+  color: #4d5d4e;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font: 400 1.6rem/1.2 Georgia, serif;
+}
+
+.guess-row,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+input,
+button {
+  min-height: 44px;
+  border: 1px solid #52684e;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+input {
+  flex: 1 1 120px;
+  min-width: 0;
+  color: inherit;
+  background: #fffdf7;
+}
+
+button {
+  justify-self: start;
+  background: #344d33;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #233821;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.secondary {
+  background: transparent;
+  color: #344d33;
+}
+
+:focus-visible {
+  outline: 2px solid #913756;
+  outline-offset: 3px;
+}
+
+#feedback:empty {
+  display: none;
+}
+
+#feedback {
+  font-weight: 600;
+}
+
+#hint,
+#fact {
+  border-left: 3px solid #879b79;
+  padding-left: 12px;
+}
+
+@media (max-width: 650px) {
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
