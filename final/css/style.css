@@ -54,12 +54,6 @@ canvas {
   cursor: crosshair;
 }
 
-#keyboard-instructions {
-  margin-top: 12px;
-  color: #4d5d4e;
-  font-size: 0.875rem;
-}
-
 .controls {
   align-self: start;
   display: grid;
