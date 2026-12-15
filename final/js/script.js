@@ -8,28 +8,28 @@ const flowers = [
   },
   {
     name: "Rose",
-    answers: ["rose", "roses", "red rose", "red roses"],
+    answers: ["rose", "roses", "red rose", "red roses", "garden rose", "garden roses", "rosa"],
     image: "rose.jpg",
     hint: "Look for petals folded around one another in a spiral. Think of a flower often given on Valentine's Day.",
     fact: "A rose's sharp points are prickles. They grow from its outer tissues, while true thorns are modified branches.",
   },
   {
     name: "Sunflower",
-    answers: ["sunflower", "sunflowers", "sun flower", "sun flowers", "helianthus", "helianthus annuus"],
+    answers: ["sunflower", "sunflowers", "sun flower", "sun flowers", "common sunflower", "common sunflowers", "helianthus", "helianthus annuus"],
     image: "sunflower.jpg",
     hint: "Look for bright rays around a broad disk. The disk is where the seeds form.",
     fact: "A sunflower head is made of many small flowers. The tightly packed flowers in the central disk can each produce a seed.",
   },
   {
     name: "Daffodil",
-    answers: ["daffodil", "daffodils", "narcissus", "narcissuses"],
+    answers: ["daffodil", "daffodils", "narcissus", "narcissi", "narcissuses"],
     image: "daffodil.jpg",
     hint: "Look for a trumpet-shaped cup in the middle, surrounded by six petal-like segments.",
     fact: "The trumpet at the center of a daffodil is called the corona.",
   },
   {
     name: "Bearded iris",
-    answers: ["iris", "irises", "bearded iris", "bearded irises", "german iris", "iris germanica"],
+    answers: ["iris", "irises", "bearded iris", "bearded irises", "german iris", "german irises", "tall bearded iris", "tall bearded irises", "iris germanica"],
     image: "iris.jpg",
     hint: "Look for petals that stand upright and others that droop. The drooping ones have a fuzzy stripe.",
     fact: "Iris growers call the upright petals standards and the drooping parts falls. The fuzzy strip on each fall gives the bearded iris its name.",
@@ -63,8 +63,11 @@ photoCanvas.width = size;
 photoCanvas.height = size;
 const photoCtx = photoCanvas.getContext("2d", { willReadFrequently: true });
 
+const roundsPerGame = 3;
+let roundFlowers;
 let round = 0;
 let phase = "loading";
+let revealedPhoto;
 let photoPixels;
 let circles = [];
 
@@ -77,7 +80,10 @@ function makeCircle(x, y, radius) {
 function draw() {
   ctx.clearRect(0, 0, size, size);
   if (phase === "solved" || phase === "finished") {
-    ctx.drawImage(photoCanvas, 0, 0);
+    const scale = size / Math.max(revealedPhoto.naturalWidth, revealedPhoto.naturalHeight);
+    const width = revealedPhoto.naturalWidth * scale;
+    const height = revealedPhoto.naturalHeight * scale;
+    ctx.drawImage(revealedPhoto, (size - width) / 2, (size - height) / 2, width, height);
     return;
   }
 
@@ -115,6 +121,15 @@ function setControlsEnabled(enabled) {
   resetButton.disabled = !enabled;
 }
 
+function startGame(moveFocus = false) {
+  const available = [...flowers];
+  roundFlowers = Array.from({ length: roundsPerGame }, () => {
+    const index = Math.floor(Math.random() * available.length);
+    return available.splice(index, 1)[0];
+  });
+  startRound(0, moveFocus);
+}
+
 function startRound(index, moveFocus = false) {
   round = index;
   phase = "loading";
@@ -126,7 +141,7 @@ function startRound(index, moveFocus = false) {
   setControlsEnabled(false);
   canvas.tabIndex = -1;
   canvas.setAttribute("aria-label", "Hidden flower mosaic");
-  progress.textContent = `Flower ${round + 1} of ${flowers.length}`;
+  progress.textContent = `Flower ${round + 1} of ${roundFlowers.length}`;
   hint.hidden = true;
   hintButton.textContent = "Show hint";
   hintButton.setAttribute("aria-expanded", "false");
@@ -135,9 +150,10 @@ function startRound(index, moveFocus = false) {
   next.hidden = true;
   draw();
 
-  const flower = flowers[round];
+  const flower = roundFlowers[round];
   const photo = new Image();
   photo.onload = () => {
+    revealedPhoto = photo;
     const crop = Math.min(photo.naturalWidth, photo.naturalHeight);
     const left = (photo.naturalWidth - crop) / 2;
     const top = (photo.naturalHeight - crop) / 2;
@@ -191,7 +207,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (phase !== "playing") return;
 
-  const flower = flowers[round];
+  const flower = roundFlowers[round];
   const answer = guess.value.trim().toLowerCase().replace(/\s+/g, " ");
   if (!flower.answers.includes(answer)) {
     feedback.textContent = answer ? "Try again. You can reveal more of the flower or open the hint." : "Enter a flower name first.";
@@ -208,7 +224,7 @@ form.addEventListener("submit", (event) => {
   feedback.textContent = `Correct! It's a ${flower.name.toLowerCase()}.`;
   fact.textContent = flower.fact;
   fact.hidden = false;
-  next.textContent = round + 1 === flowers.length ? "Finish game" : "Next flower";
+  next.textContent = round + 1 === roundFlowers.length ? "Finish game" : "Next flower";
   next.hidden = false;
   draw();
   next.focus();
@@ -216,7 +232,7 @@ form.addEventListener("submit", (event) => {
 
 hintButton.addEventListener("click", () => {
   hint.hidden = !hint.hidden;
-  hint.textContent = flowers[round].hint;
+  hint.textContent = roundFlowers[round].hint;
   hintButton.textContent = hint.hidden ? "Show hint" : "Hide hint";
   hintButton.setAttribute("aria-expanded", String(!hint.hidden));
 });
@@ -225,8 +241,8 @@ next.addEventListener("click", () => {
   if (phase === "loading") {
     startRound(round, true);
   } else if (phase === "finished") {
-    startRound(0, true);
-  } else if (round + 1 < flowers.length) {
+    startGame(true);
+  } else if (round + 1 < roundFlowers.length) {
     startRound(round + 1, true);
   } else {
     phase = "finished";
@@ -235,7 +251,7 @@ next.addEventListener("click", () => {
     resetButton.hidden = true;
     fact.hidden = true;
     progress.textContent = "Game complete";
-    feedback.textContent = `You identified all ${flowers.length} flowers!`;
+    feedback.textContent = `You identified all ${roundFlowers.length} flowers!`;
     next.textContent = "Play again";
   }
 });
@@ -260,4 +276,4 @@ canvas.addEventListener("blur", draw);
 canvas.addEventListener("pointermove", interact);
 canvas.addEventListener("pointerdown", interact);
 resetButton.addEventListener("click", resetCircles);
-startRound(0);
+startGame();
